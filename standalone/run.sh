@@ -108,8 +108,6 @@ if [[ -z "$TARGET_BRANCH" ]]; then
   exit 0
 fi
 createPerfNumDenHists -i LSTNtuple_after.root -o LSTNumDen_after.root
-echo "Creating validation plots..."
-python3 efficiency/python/lst_plot_performance.py LSTNumDen_after.root -t "validation_plots"
 if [[ $RUNS_ON == "self-hosted" ]]; then
   echo "Running timing test"
   lst_timing $LST_INPUT | tee -a ../../../timing_PR.txt
@@ -140,7 +138,7 @@ git checkout $TARGET_SHA
 $LST_BIN -i $LST_INPUT -o LSTNtuple_before.root -s $N_STREAMS -v 1 $LOW_PT_FLAG | tee -a ../../../timing_target.txt
 createPerfNumDenHists -i LSTNtuple_before.root -o LSTNumDen_before.root
 echo "Creating comparison plots..."
-python3 efficiency/python/lst_plot_performance.py --compare LSTNumDen_after.root LSTNumDen_before.root --comp_labels this_PR,target_branch -t "comparison_plots"
+python3 efficiency/python/lst_plot_performance.py --compare LSTNumDen_after.root LSTNumDen_before.root --comp_labels this_PR,target_branch -t "comparison_plots" -g 0
 if [[ $RUNS_ON == "self-hosted" ]]; then
   echo "Running timing test"
   lst_timing $LST_INPUT | tee -a ../../../timing_target.txt
@@ -155,12 +153,5 @@ cp performance/comparison_plots*/mtv/var/TC_fakerate_etacoarsezoom.png     ../..
 cp performance/comparison_plots*/mtv/var/TC_duplrate_ptzoom.png            ../../../$ARCHIVE_DIR/dup_pt_comp.png
 cp performance/comparison_plots*/mtv/var/TC_duplrate_etacoarsezoom.png     ../../../$ARCHIVE_DIR/dup_eta_comp.png
 
-# Delete some of the data to make the archive smaller
-cd performance
-find . -type f -name "*.png" -delete
-find . -type f -name "*_11_0_*" -delete
-find . -type f -name "*_13_0_*" -delete
-find . -type f -name "*_211_0_*" -delete
-find . -type f -name "*_321_0_*" -delete
-cd ..
-tar zcf ../../../$ARCHIVE_DIR/plots.tar.gz performance
+# Archive the PR and reference NumDen ROOT files for LSTPerformanceWeb
+tar zcf ../../../$ARCHIVE_DIR/plots.tar.gz LSTNumDen_after.root LSTNumDen_before.root

@@ -48,6 +48,7 @@ runs:
       run: |
         cp ${{ github.action_path }}/run.sh ${{ github.workspace }}
         cp ${{ github.action_path }}/lowpt_mod.py ${{ github.workspace }}
+        cp ${{ github.action_path }}/make_plots.py ${{ github.workspace }}
       shell: bash
     - name: Set output variables
       id: output-vars

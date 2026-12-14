@@ -155,17 +155,11 @@ mv DQM_V0001_R000000001__Global__CMSSW_X_Y_Z__RECO.root target_branch.root
 # Go back to the PR commit so that the git tag is consistent everywhere
 git checkout $PRSHA
 
-# Create comparison plots
-makeTrackValidationPlots.py --extended -o plots_pdf target_branch.root this_PR.root
-makeTrackValidationPlots.py --extended --png -o plots_png target_branch.root this_PR.root
-
-# Copy a few plots that will be attached in the PR comment
+# Create comparison plots (ROOT canvases for LSTPerformanceWeb + PNG summary for PR comment)
 mkdir ../../$ARCHIVE_DIR
-cp plots_png/plots_ootb/effandfakePtEtaPhi.png ../../$ARCHIVE_DIR
-
-mkdir plots
-cp -r plots_pdf/plots_ootb plots
-cp -r plots_pdf/plots_highPurity plots
-cp -r plots_pdf/plots_building_highPtTripletStep plots
-rm -r plots/plots_ootb/*/ plots/plots_highPurity/*/ plots/plots_building_highPtTripletStep/*/
-tar zcf ../../$ARCHIVE_DIR/plots.tar.gz plots
+python3 ../../make_plots.py \
+  --mode cmssw \
+  --output plots.root \
+  --png plots_ootb:effandfakePtEtaPhi:../../$ARCHIVE_DIR/effandfakePtEtaPhi.png \
+  target_branch.root this_PR.root
+tar zcf ../../$ARCHIVE_DIR/plots.tar.gz plots.root
