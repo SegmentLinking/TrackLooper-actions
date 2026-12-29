@@ -40,6 +40,14 @@ on:
         description: Comma-separated list of process modifiers for target branch
         required: false
         type: string
+      data-prs-pr:
+        description: Comma-separated list of data PRs ([owner/]Subsystem-Package#N, owner cms-data by default) for the PR branch
+        required: false
+        type: string
+      data-prs-target:
+        description: Comma-separated list of data PRs ([owner/]Subsystem-Package#N, owner cms-data by default) for the target branch
+        required: false
+        type: string
     secrets:
       app-id:
         required: true
@@ -97,6 +105,8 @@ jobs:
           packages: ${{ inputs.packages }}
           procmodifiers-pr: ${{ inputs.procmodifiers-pr }}
           procmodifiers-target: ${{ inputs.procmodifiers-target }}
+          data-prs-pr: ${{ inputs.data-prs-pr }}
+          data-prs-target: ${{ inputs.data-prs-target }}
       - name: Upload plots to archival repo
         if: inputs.pr-number != '0'
         uses: SegmentLinking/TrackLooper-actions/upload-plots@main

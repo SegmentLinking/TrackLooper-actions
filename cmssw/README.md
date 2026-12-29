@@ -15,6 +15,8 @@ The action in this directory tests the cmssw integration of [LST](https://github
 | `packages` | Comma-separated list of extra packages to add | False |
 | `procmodifiers-pr` | Comma-separated list of process modifiers for PR branch (defaults to `trackingIters01,trackingLST`) | False |
 | `procmodifiers-target` | Comma-separated list of process modifiers for target branch (defaults to `trackingIters01,trackingLST`) | False |
+| `data-prs-pr` | Comma-separated list of data PRs (`[owner/]Subsystem-Package#N`, owner `cms-data` by default, one per data package) checked out into `$CMSSW_BASE/external/$SCRAM_ARCH/data` for the PR branch run | False |
+| `data-prs-target` | The same for the target branch run | False |
 
 ## Outputs
 
