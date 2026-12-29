@@ -28,6 +28,12 @@ inputs:
   procmodifiers-target:
     description: Comma-separated list of process modifiers for target branch
     required: false
+  data-prs-pr:
+    description: Comma-separated list of data PRs ([owner/]Subsystem-Package#N, owner cms-data by default) for the PR branch
+    required: false
+  data-prs-target:
+    description: Comma-separated list of data PRs ([owner/]Subsystem-Package#N, owner cms-data by default) for the target branch
+    required: false
 outputs:
   archive-repo:
     description: The repository where the plots will be stored
@@ -49,6 +55,7 @@ runs:
         cp ${{ github.action_path }}/run.sh ${{ github.workspace }}
         cp ${{ github.action_path }}/lowpt_mod.py ${{ github.workspace }}
         cp ${{ github.action_path }}/make_plots.py ${{ github.workspace }}
+        cp ${{ github.action_path }}/../common/data_prs.sh ${{ github.workspace }}
       shell: bash
     - name: Set output variables
       id: output-vars
@@ -67,8 +74,11 @@ runs:
         echo "archive-branch=$ARCHIVE_BRANCH" >> $GITHUB_OUTPUT
         ARCHIVE_DIR=PR${PR_NUMBER}_$(git rev-parse --short HEAD)_$(date +%Y%m%d%H%M)_hlt${{ inputs.sample == 'qcd' && '_qcd' || '' }}${{ inputs.low-pt == 'true' && '_lowpt' || '' }}_${CPU_OR_GPU,,}
         echo "archive-dir=$ARCHIVE_DIR" >> $GITHUB_OUTPUT
+        if [[ -n "$DATA_PRS_PR" || -n "$DATA_PRS_TARGET" ]]; then
+          DATA_PRS_STR=" (data PRs: PR = ${DATA_PRS_PR:-none}, target = ${DATA_PRS_TARGET:-none})"
+        fi
         COMMENT=$(cat <<EOF
-        The PR was built and ran successfully with HLT setup${LOW_PT} running on ${CPU_OR_GPU}${SAMPLE_STR} (procModifiers: PR = ${PROCMODIFIERS_PR:-none}, target = ${PROCMODIFIERS_TARGET:-none}). Here are some plots.
+        The PR was built and ran successfully with HLT setup${LOW_PT} running on ${CPU_OR_GPU}${SAMPLE_STR} (procModifiers: PR = ${PROCMODIFIERS_PR:-none}, target = ${PROCMODIFIERS_TARGET:-none})${DATA_PRS_STR}. Here are some plots.
         <table>
           <tr>
             HLT General Plots
@@ -91,6 +101,8 @@ runs:
         SAMPLE: ${{ inputs.sample }}
         PROCMODIFIERS_PR: ${{ inputs.procmodifiers-pr }}
         PROCMODIFIERS_TARGET: ${{ inputs.procmodifiers-target }}
+        DATA_PRS_PR: ${{ inputs.data-prs-pr }}
+        DATA_PRS_TARGET: ${{ inputs.data-prs-target }}
     - name: Mount cvmfs
       if: inputs.runs-on != 'self-hosted'
       uses: cvmfs-contrib/github-action-cvmfs@v5
@@ -147,6 +159,8 @@ runs:
           -e PACKAGES \
           -e PROCMODIFIERS_PR \
           -e PROCMODIFIERS_TARGET \
+          -e DATA_PRS_PR \
+          -e DATA_PRS_TARGET \
           ariostas/el9:${{ inputs.sample == 'qcd' && 'qcd' || 'hlt' }} ./run.sh
       env:
         ARCHIVE_DIR: ${{ steps.output-vars.outputs.archive-dir }}
@@ -160,6 +174,8 @@ runs:
         PACKAGES: ${{ inputs.packages }}
         PROCMODIFIERS_PR: ${{ inputs.procmodifiers-pr }}
         PROCMODIFIERS_TARGET: ${{ inputs.procmodifiers-target }}
+        DATA_PRS_PR: ${{ inputs.data-prs-pr }}
+        DATA_PRS_TARGET: ${{ inputs.data-prs-target }}
     - name: Build and run
       if: inputs.runs-on == 'self-hosted'
       shell: bash
@@ -176,3 +192,5 @@ runs:
         PACKAGES: ${{ inputs.packages }}
         PROCMODIFIERS_PR: ${{ inputs.procmodifiers-pr }}
         PROCMODIFIERS_TARGET: ${{ inputs.procmodifiers-target }}
+        DATA_PRS_PR: ${{ inputs.data-prs-pr }}
+        DATA_PRS_TARGET: ${{ inputs.data-prs-target }}

@@ -88,6 +88,9 @@ echo "Setting up siteconf..."
 git clone https://github.com/cms-sw/siteconf.git
 sed -i '/<prefer ipfamily="0"\/>/,/<backupproxy url="http:\/\/cmsbproxy\.fnal\.gov:3128"\/>/d' siteconf/local/JobConfig/site-local-config.xml
 export SITECONFIG_PATH=$PWD/siteconf/local
+echo "Setting up data PRs..."
+source ../../data_prs.sh
+setup_data_prs "$DATA_PRS_PR"
 echo "Running HLT workflow..."
 N_STREAMS=$([[ $RUNS_ON == "self-hosted" ]] && echo "1" || echo "4")
 if [[ -n "$PROCMODIFIERS_PR" ]]; then
@@ -158,6 +161,7 @@ eval `scramv1 runtime -sh`
 # Recompile CMSSW in case anything changed in the headers
 scram b distclean
 scram b -r -j $MAXMAKETHREADS
+setup_data_prs "$DATA_PRS_TARGET"
 echo "Running HLT workflow..."
 if [[ -n "$PROCMODIFIERS_TARGET" ]]; then
   PROCMODIFIERS_TARGET_STR="--procModifiers $PROCMODIFIERS_TARGET"

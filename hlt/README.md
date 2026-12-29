@@ -15,6 +15,8 @@ The action in this directory tests the HLT integration of [LST](https://github.c
 | `packages` | Comma-separated list of extra packages to add | False |
 | `procmodifiers-pr` | Comma-separated list of process modifiers for PR branch | False |
 | `procmodifiers-target` | Comma-separated list of process modifiers for target branch | False |
+| `data-prs-pr` | Comma-separated list of data PRs (`[owner/]Subsystem-Package#N`, owner `cms-data` by default, one per data package) checked out into `$CMSSW_BASE/external/$SCRAM_ARCH/data` for the PR branch run | False |
+| `data-prs-target` | The same for the target branch run | False |
 
 ## Outputs
 
